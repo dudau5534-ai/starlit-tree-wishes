@@ -207,7 +207,7 @@ export function initWall(onQuote) {
   const note=$("wish-note");
   if (note && recipientWish) {
     note.hidden=false;
-    note.textContent="提交许愿会打开 GitHub 页面，需要登录 GitHub 账号；提交后回到这里刷新即可看到。";
+    note.textContent="提交许愿会打开 GitHub 页面，需要登录 GitHub 账号；请直接提交预填的议题，不要修改标题和正文，然后回到这里刷新。";
   }
   let before, current, turn=0;
   // 发送端遇到网络错误时，按墙号暂存未发出的心愿和去重编号。
