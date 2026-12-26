@@ -176,7 +176,10 @@ export function initSharing() {
     link.hidden=copy.hidden=false;
     button.textContent="更新原链接";
   }
-  try { show(localStorage.getItem("tree-link-v1")); } catch {}
+  try {
+    const saved=localStorage.getItem("tree-link-v1");
+    if (saved?.startsWith(publishedOrigin)) show(saved);
+  } catch {}
   const offline=$("pack-card");
   offline.onclick=async()=>{
     button.disabled=offline.disabled=true;
