@@ -1,0 +1,157 @@
+#gift-stage + #experience[inert] { visibility: hidden }
+#gift-stage + #experience[inert] * { animation-play-state: paused }
+#experience.gift-reveal :is(.topbar,#dedication,.gesture-dock) {
+  opacity: 0;
+  visibility: hidden;
+  transition: none;
+}
+/* 提前为祝福文字分配合成层，在七朵烟花亮起时只需淡入。 */
+#experience.gift-reveal #blessing { will-change: opacity }
+#experience .topbar { transition: opacity .65s ease }
+#gift-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  overflow: hidden;
+  color: #fff2d9;
+  background:
+    radial-gradient(ellipse at 50% 40%, #42748366, transparent 48%),
+    radial-gradient(ellipse at 50% 115%, #225267, transparent 70%),
+    linear-gradient(#060f21, #10283f 64%, #194053);
+  --gold-ink: #f8d397;
+  --figure: min(445px, 53svh, 89vw);
+  --gap: clamp(16px, 3.2svh, 34px);
+}
+.gift-snow, .gift-woods, .gift-sky { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
+.gift-snow { z-index: 3 }
+.gift-woods { inset: auto 0 0; height: 30%; opacity: .94 }
+.gift-sky { height: min(39vh, 440px); color: #f3cb84 }
+.gift-sky svg { position: absolute; height: 100%; width: 19%; overflow: visible }
+.gift-sky svg:first-child { left: 3% }
+.gift-sky svg:last-child { right: 3%; transform: scaleX(-1); height: 83% }
+.gift-actions {
+  position: absolute;
+  top: max(env(safe-area-inset-top), 18px);
+  right: max(env(safe-area-inset-right), 24px);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  z-index: 3;
+}
+.gift-actions a, .gift-actions button {
+  color: #fff1d7;
+  font: 400 13px var(--sans);
+  text-decoration: none;
+  opacity: .82;
+}
+.gift-actions a:hover, .gift-actions button:hover { opacity: 1 }
+.gift-actions button {
+  width: 38px; height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid #ffebbd55;
+  background: #112337b0;
+}
+.gift-actions [aria-pressed="false"] .sound-on, .gift-actions [aria-pressed="true"] .sound-off { display: none }
+.gift-scene { position: relative; z-index: 2; text-align: center; margin-top: 2svh }
+.gift-actor { width: var(--figure); position: relative; margin: auto; pointer-events: none }
+.gift-actor::before {
+  content: ""; position: absolute; inset: -14%;
+  background: radial-gradient(closest-side, #ffe5a854, #ffdba619 56%, transparent);
+}
+.lulu-art { position: relative; width: 100%; overflow: visible }
+.lulu-art .gift-shadow { transform-origin: 200px 398px }
+.lulu-art :is(.lulu,.lulu-head,.lulu-paws) { transform-origin: 200px 222px }
+.lulu-art .lulu-pom { transform-origin: 305px 66px; animation: pom 3.4s ease-in-out infinite }
+.lulu-art .lulu-hat { transform-origin: 190px 89px }
+.lulu-art .lulu-eyes { transform-origin: 200px 131px; animation: blink 4.2s infinite }
+.lulu-art .lulu-face { transition: transform .24s ease-out }
+.lulu-art .gift-float { transform-origin: 200px 398px; animation: offer 3.4s ease-in-out infinite }
+.lulu-art .gift-box { transform-origin: 200px 393px }
+.lulu-art .gift-position { transform-origin: 200px 338px; transform: translateY(-26px) scale(.75) }
+.lulu-art .gift-bow { transform-origin: 200px 291px }
+.lulu-art .gift-lid { transform-origin: 200px 310px }
+.lulu-art .gift-boot { transform-origin: 270px 208px }
+.lulu-art .gift-punch { transform-origin: 200px 150px }
+.lulu-art :is(.lulu-smile,.lulu-dizzy,.lulu-print,.lulu-drop,.gift-boot,.gift-punch,.gift-light),
+.gift-scene:is(.thankful,.bonked) .lulu-eyes { opacity: 0 }
+.gift-scene.thankful .lulu-smile, .gift-scene.bonked .lulu-dizzy { opacity: 1 }
+.gift-scene.bonked .lulu-print { opacity: .78 }
+.gift-scene.bonked .lulu-mouth { transform: scaleY(-1); transform-origin: 200px 228px }
+.gift-scene.busy :is(.gift-float,.lulu-eyes) { animation-play-state: paused }
+.gift-scene.second .gift-float { animation: hover-box 3s ease-in-out infinite }
+.gift-scene.second.busy .gift-float { animation-play-state: paused }
+@keyframes blink { 0%, 39%, 44%, 48%, 53%, 100% { transform: scaleY(1) } 41%, 50% { transform: scaleY(.07) } }
+@keyframes offer { 50% { transform: scale(.993,1.018) translateY(-3px) } }
+@keyframes hover-box { 50% { transform: translateY(-11px) rotate(2deg) } }
+@keyframes pom { 50% { transform: rotate(12deg) } }
+.gift-bubble {
+  position: absolute; top: 8%; left: 65%; z-index: 1;
+  background: #fff5e3; color: #643a2e; border-radius: 22px 22px 22px 4px;
+  font: 600 clamp(12px,1.65svh,16px)/1.5 var(--sans);
+  width: max-content; max-width: min(14em,32vw);
+  padding: .62em 1.12em; box-shadow: 0 6px 26px #0c111b42;
+  transform-origin: bottom left;
+  opacity: 0;
+}
+.gift-question { margin-top: clamp(9px,1.85svh,24px) }
+.gift-title {
+  display: flex; align-items: center; justify-content: center; gap: 15px;
+  font: italic clamp(15px,2.1svh,22px)/1.1 Georgia,serif;
+  color: var(--gold-ink); letter-spacing: .045em;
+}
+.gift-title::after,.gift-title::before {
+  content: ""; width: 58px; height: 9px;
+  background: linear-gradient(90deg,transparent,#f5cd8e) left center / 84% 1px no-repeat,
+    radial-gradient(circle, #f5cd8e 2px,transparent 2.6px) right center / 8px 8px no-repeat;
+}
+.gift-title::after { transform: scaleX(-1) }
+.gift-question h1 {
+  margin: 12px 0 var(--gap); font: 600 clamp(20px,min(5vw,3.5svh),34px)/1.42 var(--serif-zh);
+  letter-spacing: .065em; text-shadow: 0 2px 18px #04101b;
+}
+.gift-options { display: flex; gap: 16px; justify-content: center }
+.gift-options > div { width: clamp(208px,26vw,250px); height: clamp(52px,7svh,64px) }
+.gift-options button {
+  width: 100%; height: 100%; border-radius: 100px;
+  align-items: center; display: grid; grid-template-columns: 1.66em 7.3em;
+  justify-content: center; gap: 12px;
+  font: 500 clamp(15px,1.9svh,18px)/1 var(--sans);
+  letter-spacing: .035em; touch-action: manipulation; white-space: nowrap;
+  background: linear-gradient(125deg,#ffedc4,#ffd697);
+  color: #533225; border: 1px solid #fff6dc;
+  box-shadow: inset 0 -3px 0 #cb81354a,0 5px 22px #0003;
+  transition: transform .12s;
+}
+.gift-options b {
+  display: grid; width: 1.66em; height: 1.66em; place-items: center;
+  border: 1px solid; border-radius: 50%; font: 600 .92em Georgia,serif; opacity: .78;
+}
+.gift-options button:active { transform: scale(.97) }
+@media (max-width: 680px) {
+  #gift-stage { --figure: min(86vw,46svh); --gap: 18px }
+  .gift-actions { right: 14px; top: max(12px,env(safe-area-inset-top)) }
+  .gift-options { flex-direction: column; align-items: center; gap: 12px }
+  .gift-options > div { width: min(75vw,296px); height: clamp(46px,6.6svh,55px) }
+  .gift-sky { height: 26svh }
+  .gift-sky svg { width: 29% }
+  .gift-sky svg:last-child { display:none }
+  .gift-woods { height: 18% }
+  .gift-bubble { left: 56%; top: 4%; max-width: 36vw }
+}
+@media (max-height: 530px) {
+  #gift-stage { --figure: min(45svh,46vw); --gap: 8px }
+  .gift-actions { top: 6px; right: 10px }
+  .gift-title { display: none }
+  .gift-question h1 { margin: 6px 0 10px; font-size: 18px }
+  .gift-options { flex-direction: row; gap: 8px }
+  .gift-options > div { width: min(44vw,207px); height: 43px }
+  .gift-options button { font-size: clamp(11px,3.2vw,15px); gap: 5px }
+}
+@media (prefers-reduced-motion: reduce) {
+  #gift-stage * { animation: none; transition: none }
+}
