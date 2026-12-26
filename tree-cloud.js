@@ -29,7 +29,8 @@ async function connect() {
   return channel;
 }
 async function fetchWishes(board) {
-  const response=await fetch(githubIssues+"?labels="+encodeURIComponent(gh.label)+"&state=open&per_page=100",{
+  // 不按标签筛选：收件人没有仓库权限时可能无法给 Issue 加标签，用标题前缀识别更可靠。
+  const response=await fetch(githubIssues+"?state=open&per_page=100",{
     headers:{"Accept":"application/vnd.github+json"},cache:"no-store"
   }).catch(()=>null);
   if (!response?.ok) throw Error("心愿列表读取失败，请稍后刷新。");
@@ -280,11 +281,11 @@ export function initWall(onQuote) {
       if (recipientWish) {
         const {board}=await connect();
         const title=`${gh.label}:${board}:${token}`;
-        const url=`https://github.com/${gh.owner}/${gh.repo}/issues/new?labels=${encodeURIComponent(gh.label)}&title=${encodeURIComponent(title)}&body=${encodeURIComponent(message)}`;
+        const url=`https://github.com/${gh.owner}/${gh.repo}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(message)}`;
         if (wishWindow) {
           wishWindow.location.href=url;
           input.value=""; input.oninput();
-          status.textContent="已打开 GitHub 许愿页，登录并提交后回来点「刷新」。";
+          status.textContent="已打开 GitHub 许愿页，直接提交预填议题后回来点「刷新」。";
         } else {
           status.replaceChildren("未能自动打开弹窗，请");
           const link=document.createElement("a");
