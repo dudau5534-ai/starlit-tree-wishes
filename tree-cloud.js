@@ -137,6 +137,15 @@ function dataUrl(blob) {
     reader.readAsDataURL(blob);
   });
 }
+function wishBytes(message) {
+  const raw=(message||"").trim();
+  try { return Uint8Array.from(atob(raw),c=>c.charCodeAt(0)); }
+  catch {
+    // 兼容 Issue 正文末尾被带入多余字符的旧记录，只取开头的 base64 段。
+    const b64=(raw.match(/^[A-Za-z0-9+/=]+/)||[""])[0];
+    return Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
+  }
+}
 
 export async function readSharedCard() {
   if (!card && !packed) return null;
@@ -277,7 +286,7 @@ export function initWall(onQuote) {
       const result=await (await request("wishes"+(append?"?before="+before:""))).json();
       const entries=(await Promise.all(result.items.map(async item=>{
         try {
-          const bytes=Uint8Array.from(atob(item.message),c=>c.charCodeAt(0));
+          const bytes=wishBytes(item.message);
           const text=decoder.decode(await unseal("wish-"+item.token,bytes));
           const el=document.createElement("li"), time=document.createElement("time");
           time.textContent=new Date(item.created).toLocaleString("zh-CN",{dateStyle:"medium",timeStyle:"short"});
