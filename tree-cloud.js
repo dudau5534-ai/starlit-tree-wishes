@@ -138,13 +138,10 @@ function dataUrl(blob) {
   });
 }
 function wishBytes(message) {
+  // 兼容 Issue 正文末尾被带入多余字符的旧记录，只取开头的 base64 段。
   const raw=(message||"").trim();
-  try { return Uint8Array.from(atob(raw),c=>c.charCodeAt(0)); }
-  catch {
-    // 兼容 Issue 正文末尾被带入多余字符的旧记录，只取开头的 base64 段。
-    const b64=(raw.match(/^[A-Za-z0-9+/=]+/)||[""])[0];
-    return Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
-  }
+  const b64=(raw.match(/^[A-Za-z0-9+/=]+/)||[""])[0];
+  return Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
 }
 
 export async function readSharedCard() {
