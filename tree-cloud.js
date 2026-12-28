@@ -28,13 +28,8 @@ async function connect() {
   channel = {key,board,link:publishedOrigin+"/#card="+secret};
   return channel;
 }
-async function fetchWishes(board) {
-  // 不按标签筛选：收件人没有仓库权限时可能无法给 Issue 加标签，用标题前缀识别更可靠。
-  const response=await fetch(githubIssues+"?state=open&per_page=100",{
-    headers:{"Accept":"application/vnd.github+json"},cache:"no-store"
-  }).catch(()=>null);
-  if (!response?.ok) throw Error("心愿列表读取失败，请稍后刷新。");
-  const issues=await response.json().catch(()=>[]), prefix=gh.label+":"+board+":";
+function collectWishes(board, issues) {
+  const prefix=gh.label+":"+board+":";
   const seen=new Set(), items=[];
   for (const issue of issues) {
     if (issue.pull_request) continue;
@@ -47,6 +42,46 @@ async function fetchWishes(board) {
   }
   items.sort((a,b)=>b.created-a.created);
   return {items,more:false};
+}
+async function fetchIssuesFromApi() {
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),6000);
+  try {
+    const response=await fetch(githubIssues+"?state=open&per_page=100",{
+      headers:{"Accept":"application/vnd.github+json"},cache:"no-store",signal:controller.signal
+    });
+    if (!response.ok) throw Error("GitHub "+response.status);
+    const issues=await response.json();
+    if (!Array.isArray(issues)) throw Error("GitHub 返回格式无效");
+    return issues;
+  } finally { clearTimeout(timer); }
+}
+async function fetchWishes(board) {
+  let issues=null, source="api";
+  // 本机发送端优先走带 GitHub 登录的本机服务，避免浏览器匿名接口限流。
+  if (local && !card && !packed) {
+    const response=await fetch("/api/tree/wishes",{
+      cache:"no-store",headers:{"X-Tree-Board":board}
+    }).catch(()=>null);
+    if (response?.ok) {
+      const data=await response.json().catch(()=>null);
+      if (Array.isArray(data)) { issues=data; source="local"; }
+    }
+  }
+  // 不按标签筛选：收件人没有仓库权限时可能无法给 Issue 加标签，用标题前缀识别更可靠。
+  if (!Array.isArray(issues)) {
+    try { issues=await fetchIssuesFromApi(); source="api"; } catch {}
+  }
+  // 匿名 GitHub 接口按 IP 限流（每小时 60 次），失败时改用 Pages 上的公开快照。
+  if (!Array.isArray(issues)) {
+    const response=await fetch(new URL("data/wishes.json",location.href),{cache:"no-store"}).catch(()=>null);
+    if (response?.ok) {
+      const data=await response.json().catch(()=>null);
+      if (Array.isArray(data)) { issues=data; source="snapshot"; }
+    }
+  }
+  if (!Array.isArray(issues)) throw Error("心愿列表读取失败，请稍后刷新。");
+  return {...collectWishes(board,issues),source};
 }
 async function request(file,method="GET",body) {
   const {board} = await connect();
@@ -256,6 +291,7 @@ export function initWall(onQuote) {
       before=result.items.at(-1)?.id;
       more.hidden=!result.more;
       $("wish-empty").hidden=!!list.children.length;
+      if (result.source==="snapshot") status.textContent="当前网络受限，显示的是稍早的心愿快照；新提交的可能要等一分钟。";
     } catch { if (turn===run) status.textContent="心愿列表读取失败，请稍后刷新。"; }
     finally { if (turn===run) more.disabled=false; }
   }
